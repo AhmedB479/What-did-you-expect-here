@@ -55,24 +55,27 @@ function createTokenStore({ tokenTTL = 30 * 60 * 1000 } = {}) {
 
   function prune() {
     const now = Date.now();
-    for (const [token, expiresAt] of tokens) {
-      if (expiresAt <= now) tokens.delete(token);
+    for (const [token, entry] of tokens) {
+      if (entry.expiresAt <= now) tokens.delete(token);
     }
   }
 
-  function issue() {
+  // `url` is the page the token was issued for, so a successful submission
+  // can be attributed to the 404 the visitor actually landed on (rather than
+  // the submission endpoint's own URL).
+  function issue(url) {
     prune();
     const token = crypto.randomBytes(32).toString('hex');
-    tokens.set(token, Date.now() + tokenTTL);
+    tokens.set(token, { expiresAt: Date.now() + tokenTTL, url });
     return token;
   }
 
   function consume(token) {
-    if (typeof token !== 'string') return false;
-    const expiresAt = tokens.get(token);
-    if (!expiresAt) return false;
+    if (typeof token !== 'string') return null;
+    const entry = tokens.get(token);
+    if (!entry) return null;
     tokens.delete(token);
-    return expiresAt > Date.now();
+    return entry.expiresAt > Date.now() ? entry : null;
   }
 
   return { issue, consume };
