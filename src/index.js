@@ -80,6 +80,22 @@ function createWdye(options = {}) {
   const tokens = createTokenStore({ tokenTTL: config.tokenTTL });
   const rateLimiter = createRateLimiter(config.rateLimit);
 
+  // Renders the 404 page HTML and issues its CSRF token. Split out from
+  // handleNotFound so non-Node-response contexts (e.g. React components in
+  // the Next.js adapter) can produce the same page without a res to write to.
+  function renderNotFoundPage(url) {
+    const message = pickMessage(config.messages);
+    const csrfToken = tokens.issue(url);
+    return renderPage({
+      message,
+      url,
+      csrfToken,
+      theme: config.theme,
+      submitEndpoint: config.submitEndpoint,
+      maxLength: config.maxLength
+    });
+  }
+
   function handleNotFound(req, res) {
     const url = (req.originalUrl || req.url || '');
 
@@ -90,20 +106,9 @@ function createWdye(options = {}) {
       return;
     }
 
-    const message = pickMessage(config.messages);
-    const csrfToken = tokens.issue(url);
-    const html = renderPage({
-      message,
-      url,
-      csrfToken,
-      theme: config.theme,
-      submitEndpoint: config.submitEndpoint,
-      maxLength: config.maxLength
-    });
-
     res.statusCode = 404;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.end(html);
+    res.end(renderNotFoundPage(url));
   }
 
   function sendJson(res, status, body, headers) {
@@ -174,7 +179,7 @@ function createWdye(options = {}) {
     return sendJson(res, 200, { ok: true });
   }
 
-  return { config, handleNotFound, handleSubmit };
+  return { config, handleNotFound, handleSubmit, renderNotFoundPage };
 }
 
 /**
