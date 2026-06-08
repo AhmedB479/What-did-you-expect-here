@@ -1,0 +1,30 @@
+{
+  "name": "what-did-you-expect",
+  "version": "0.1.0",
+  "description": "Replace your 404 page with a snarky, interactive one. Zero dependencies, drop-in middleware for Express and Next.js.",
+  "main": "src/index.js",
+  "types": "index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./next": "./src/adapters/next.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "404",
+    "middleware",
+    "express",
+    "nextjs",
+    "error-page"
+  ],
+  "license": "MIT",
+  "author": "Ahmed",
+  "engines": {
+    "node": ">=14"
+  }
+}
